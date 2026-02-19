@@ -21,7 +21,7 @@ async function main() {
     abi: [{ name: 'balanceOf', type: 'function', inputs: [{ type: 'address' }], outputs: [{ type: 'uint256' }] }],
     functionName: 'balanceOf',
     args: [address]
-  });
+  }) as bigint;
   console.log('USDC Balance:', Number(usdcBalance) / 1e6, 'USDC');
 
   // WETH 잔액 (Base WETH)
@@ -30,7 +30,7 @@ async function main() {
     abi: [{ name: 'balanceOf', type: 'function', inputs: [{ type: 'address' }], outputs: [{ type: 'uint256' }] }],
     functionName: 'balanceOf',
     args: [address]
-  });
+  }) as bigint;
   console.log('WETH Balance:', formatEther(wethBalance), 'WETH');
 }
 

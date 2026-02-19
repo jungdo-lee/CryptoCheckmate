@@ -5,7 +5,9 @@
   "type": "module",
   "main": "index.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "typecheck": "tsc --noEmit",
+    "start": "tsx seller.ts",
+    "test": "tsx test-invalid-request.ts && tsx test-direct.ts"
   },
   "keywords": [],
   "author": "",

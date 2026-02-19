@@ -215,9 +215,9 @@ function validateRequest(req: string | undefined): { valid: boolean; error?: str
     }
   }
 
-  // Validate market_momentum requires symbol
-  if (parsed.service === "market_momentum" && !parsed.symbol && !parsed.tokenAddress && !parsed.token && !parsed.tokenName) {
-    return { valid: false, error: "market_momentum requires 'symbol' or 'tokenAddress'." };
+  // Validate market_momentum requires symbol (CEX API needs a trading symbol, not a contract address)
+  if (parsed.service === "market_momentum" && !parsed.symbol) {
+    return { valid: false, error: "market_momentum requires 'symbol' (e.g. \"BTC\", \"ETH\"). Contract address alone is not sufficient for CEX lookups." };
   }
 
   // Require at least one token identifier for token-based services
@@ -1051,7 +1051,7 @@ async function executeService(request: ServiceRequest, job?: any): Promise<strin
       break;
     case "market_momentum":
       await notify("Analyzing CEX market momentum...");
-      result = await marketMomentum(symbol || tokenAddress, request.timeframe);
+      result = await marketMomentum(symbol, request.timeframe);
       break;
     case "whale_radar":
       await notify("Tracking whale activity patterns...");
