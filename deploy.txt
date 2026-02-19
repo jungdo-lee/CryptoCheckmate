@@ -1,0 +1,121 @@
+============================================================
+CryptoCheckmate Verdict Engine v3.0 - Fly.io Deployment Guide
+============================================================
+
+1. INSTALL FLY CLI
+------------------
+curl -L https://fly.io/install.sh | sh
+
+# Add to PATH (add to ~/.zshrc)
+export FLYCTL_INSTALL="/Users/jungdolee/.fly"
+export PATH="$FLYCTL_INSTALL/bin:$PATH"
+
+
+2. LOGIN / SIGNUP
+-----------------
+~/.fly/bin/flyctl auth signup
+# Browser opens -> create account or login
+
+
+3. FIRST TIME SETUP (only once)
+-------------------------------
+cd /Users/jungdolee/cryptointel-acp-test
+~/.fly/bin/flyctl launch --no-deploy
+
+# When prompted:
+# - App name: cryptocheckmate-seller (or your choice)
+# - Region: nrt (Tokyo) recommended for Korea
+
+
+4. SET SECRETS (Environment Variables)
+--------------------------------------
+~/.fly/bin/flyctl secrets set \
+  SELLER_AGENT_WALLET_ADDRESS="0x..." \
+  SELLER_ENTITY_ID="1" \
+  BUYER_AGENT_WALLET_ADDRESS="0x..." \
+  BUYER_ENTITY_ID="2" \
+  WHITELISTED_WALLET_PRIVATE_KEY="0x..."
+
+# View current secrets:
+~/.fly/bin/flyctl secrets list
+
+
+5. DEPLOY
+---------
+~/.fly/bin/flyctl deploy
+
+# Deploy takes ~1-2 minutes
+
+
+6. CHECK LOGS
+-------------
+~/.fly/bin/flyctl logs
+
+# Expected output:
+# 🚀 CryptoCheckmate Verdict Engine v3.0
+# Connected to ACP: {...}
+# Joined ACP Room
+
+
+7. USEFUL COMMANDS
+------------------
+# Check app status
+~/.fly/bin/flyctl status
+
+# Scale memory (if OOM error)
+~/.fly/bin/flyctl scale memory 512
+
+# Restart app
+~/.fly/bin/flyctl apps restart
+
+# Stop app
+~/.fly/bin/flyctl scale count 0
+
+# Start app
+~/.fly/bin/flyctl scale count 1
+
+# SSH into container
+~/.fly/bin/flyctl ssh console
+
+# View metrics
+~/.fly/bin/flyctl dashboard
+
+
+8. REDEPLOY (after code changes)
+--------------------------------
+cd /Users/jungdolee/cryptointel-acp-test
+~/.fly/bin/flyctl deploy
+
+
+9. FREE TIER LIMITS
+-------------------
+- 3 shared-cpu VMs
+- 768MB total RAM (512MB per VM is safe)
+- 160GB outbound transfer/month
+- Current config (512MB, 1 VM) = FREE
+
+
+10. TROUBLESHOOTING
+-------------------
+OOM (Out of Memory):
+  ~/.fly/bin/flyctl scale memory 512
+
+App not starting:
+  ~/.fly/bin/flyctl logs --app cryptocheckmate-seller
+
+Secrets not loading:
+  ~/.fly/bin/flyctl secrets list
+  # Make sure all 5 env vars are set
+
+Connection issues:
+  ~/.fly/bin/flyctl apps restart
+
+
+============================================================
+Files required for deployment:
+- seller.ts (main app)
+- package.json
+- Dockerfile
+- fly.toml
+- .dockerignore
+============================================================
