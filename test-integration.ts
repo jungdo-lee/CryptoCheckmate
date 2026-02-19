@@ -9,6 +9,8 @@ import { whaleRadar } from "./services/whale-radar.js";
 import { contractAudit } from "./services/contract-audit.js";
 import { fullAnalysis } from "./services/full-analysis.js";
 import { portfolioPulse } from "./services/portfolio-pulse.js";
+import { narrativeScanner } from "./services/narrative-scanner.js";
+import { tradeBlueprint } from "./services/trade-blueprint.js";
 import { validateRequest } from "./lib/validation.js";
 import { resolveToken } from "./lib/token-resolver.js";
 
@@ -21,7 +23,8 @@ async function test(name: string, fn: () => Promise<object>): Promise<boolean> {
     const ms = Date.now() - start;
     const hasService = !!result.service;
     const isError = result.status === "ERROR";
-    const verdict = result.verdict || result.signal || result.audit_grade || result.portfolio_health || "N/A";
+    const rawVerdict = result.verdict || result.signal || result.audit_grade || result.portfolio_health || result.strategy || "N/A";
+    const verdict = typeof rawVerdict === "object" ? `${rawVerdict.narrative}/${rawVerdict.sentiment}` : rawVerdict;
     const icon = hasService && !isError ? "✅" : "❌";
     console.log(`${icon} ${name} (${ms}ms) → service=${result.service}, verdict=${verdict}`);
     if (isError) console.log(`   ERROR: ${result.error_code} - ${result.message}`);
@@ -55,6 +58,8 @@ async function main() {
   results.push(await test("contract_audit", () => contractAudit(TOKEN)));
   results.push(await test("portfolio_pulse", () => portfolioPulse([TOKEN])));
   results.push(await test("full_analysis", () => fullAnalysis(TOKEN, "VIRTUAL")));
+  results.push(await test("narrative_scanner", () => narrativeScanner(TOKEN, "VIRTUAL")));
+  results.push(await test("trade_blueprint", () => tradeBlueprint("BTC")));
 
   const passed = results.filter(r => r).length;
   console.log(`\n📊 Results: ${passed}/${results.length} services passed`);

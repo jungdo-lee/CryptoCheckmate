@@ -23,6 +23,8 @@ import { deepVerdict } from "./services/deep-verdict.js";
 import { portfolioPulse } from "./services/portfolio-pulse.js";
 import { contractAudit } from "./services/contract-audit.js";
 import { fullAnalysis } from "./services/full-analysis.js";
+import { narrativeScanner } from "./services/narrative-scanner.js";
+import { tradeBlueprint } from "./services/trade-blueprint.js";
 
 const jobQueue = new JobQueue();
 
@@ -84,6 +86,14 @@ async function executeService(request: ServiceRequest, job?: any): Promise<strin
       await notify("Running smart contract security audit...");
       result = await contractAudit(tokenAddress, request.chain);
       break;
+    case "narrative_scanner":
+      await notify("Scanning social narratives and sentiment...");
+      result = await narrativeScanner(tokenAddress, symbol);
+      break;
+    case "trade_blueprint":
+      await notify("Generating technical trade blueprint...");
+      result = await tradeBlueprint(symbol, tokenAddress || undefined, request.interval, request.portfolioRiskPct);
+      break;
     case "full_analysis":
     default:
       await notify("Starting comprehensive analysis (1/3): Security...");
@@ -97,17 +107,19 @@ async function executeService(request: ServiceRequest, job?: any): Promise<strin
 // ACP Seller Agent
 // ============================================
 async function main() {
-  console.log("🚀 CryptoCheckmate Verdict Engine v3.0");
+  console.log("🚀 CryptoCheckmate Verdict Engine v3.1");
   console.log("   \"Don't just scan — decide.\"\n");
   console.log("📦 Services:");
-  console.log("   $0.01 instant_verdict  - Quick AI verdict + action");
-  console.log("   $0.01 honeypot_shield  - Honeypot + approval check");
-  console.log("   $0.05 market_momentum  - CEX signals + levels");
-  console.log("   $0.05 whale_radar      - Whale activity tracker");
-  console.log("   $0.30 deep_verdict     - Full investment thesis");
-  console.log("   $0.10 portfolio_pulse  - Batch analysis (10 tokens)");
-  console.log("   $0.08 contract_audit   - Smart contract audit");
-  console.log("   $0.03 full_analysis    - Legacy bundle\n");
+  console.log("   $0.01 instant_verdict    - Quick AI verdict + action");
+  console.log("   $0.01 honeypot_shield    - Honeypot + approval check");
+  console.log("   $0.05 market_momentum    - CEX signals + levels");
+  console.log("   $0.05 whale_radar        - Whale activity tracker");
+  console.log("   $0.30 deep_verdict       - Full investment thesis");
+  console.log("   $0.10 portfolio_pulse    - Batch analysis (10 tokens)");
+  console.log("   $0.08 contract_audit     - Smart contract audit");
+  console.log("   $0.03 full_analysis      - Legacy bundle");
+  console.log("   $0.08 narrative_scanner  - Social narrative + sentiment");
+  console.log("   $0.15 trade_blueprint    - Technical trade plan\n");
 
   const privateKey = process.env.WHITELISTED_WALLET_PRIVATE_KEY!.startsWith("0x")
     ? process.env.WHITELISTED_WALLET_PRIVATE_KEY!
@@ -174,12 +186,28 @@ async function main() {
           try {
             const result = await executeService(validation.parsed, queuedJob);
             const elapsed = ((Date.now() - start) / 1000).toFixed(2);
+
+            // Check if service returned an error — reject instead of deliver
+            const parsed = JSON.parse(result);
+            if (parsed.status === "ERROR") {
+              console.log(`   ⚠️ Service error in ${elapsed}s: ${parsed.error_code} - ${parsed.message}`);
+              await queuedJob.reject(`Service failed: ${parsed.error_code} - ${parsed.message}`);
+              console.log(`   ↩️ Rejected (buyer refunded)`);
+              return;
+            }
+
             console.log(`   📊 Done in ${elapsed}s`);
             await queuedJob.deliver(result);
             console.log(`   📤 Delivered`);
-          } catch (err) {
+          } catch (err: any) {
             console.error(`   ❌ Error:`, err);
-            await queuedJob.deliver(JSON.stringify(makeError("unknown", "EXECUTION_ERROR", "Service execution failed")));
+            try {
+              await queuedJob.reject(`Execution failed: ${err.message || "Unknown error"}`);
+              console.log(`   ↩️ Rejected (buyer refunded)`);
+            } catch {
+              console.error(`   ❌ Reject also failed — delivering error as fallback`);
+              await queuedJob.deliver(JSON.stringify(makeError("unknown", "EXECUTION_ERROR", "Service execution failed")));
+            }
           }
         });
       }

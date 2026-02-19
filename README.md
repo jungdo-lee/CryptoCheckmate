@@ -20,6 +20,8 @@ CryptoCheckmate is an AI agent service built on the **Agent Commerce Protocol (A
 - **Deep Verdict** — Full investment thesis combining all signals
 - **Portfolio Pulse** — Batch analysis for up to 10 tokens
 - **Contract Audit** — Smart contract security audit with Virtuals whitelist
+- **Narrative Scanner** — Social narrative + sentiment analysis (LLM-free)
+- **Trade Blueprint** — Technical trade plan with entry/exit levels (LLM-free)
 - **Full Analysis** — Legacy bundle (backward compatible)
 
 ---
@@ -73,6 +75,8 @@ CryptoCheckmate is an AI agent service built on the **Agent Commerce Protocol (A
 | `deep_verdict` | $0.30 | `tokenAddress` | Full investment thesis combining all signals |
 | `portfolio_pulse` | $0.10 | `tokens[]` (up to 10) | Batch portfolio health check |
 | `contract_audit` | $0.08 | `tokenAddress` | Smart contract security audit |
+| `narrative_scanner` | $0.08 | `tokenAddress` or `symbol` | Social narrative + sentiment (LLM-free) |
+| `trade_blueprint` | $0.15 | `symbol` (required) | Technical trade plan with entry/exit levels |
 | `full_analysis` | $0.03 | `tokenAddress` | Legacy bundle (backward compatible, default) |
 
 ### Supported Chains
@@ -103,6 +107,8 @@ CryptoCheckmate is an AI agent service built on the **Agent Commerce Protocol (A
 - `market_momentum` — requires `symbol` (e.g. "BTC", "ETH")
 - `portfolio_pulse` — requires `tokens` array of addresses
 - `honeypot_shield` — optional `spenderAddress` for approval check
+- `narrative_scanner` — requires `tokenAddress`, `tokenName`, or `symbol`
+- `trade_blueprint` — requires `symbol`; optional `tokenAddress` (for safety check), `interval` (default "1h"), `portfolioRiskPct` (default 2)
 - `timeframe` — optional for `market_momentum` (default: "24h")
 
 ### Response Examples
@@ -166,6 +172,27 @@ CryptoCheckmate is an AI agent service built on the **Agent Commerce Protocol (A
 | `CAUTION` | C | `LIMIT_EXPOSURE` | Some concerns, limit size |
 | `DANGER` | D | `AVOID` | High risk, stay away |
 | `SCAM` | F | `RUN` | Critical risk, do not invest |
+
+### Narrative Values (narrative_scanner)
+
+| Narrative | Meaning |
+|-----------|---------|
+| `HYPE` | High social buzz + positive/neutral sentiment |
+| `BUILDING` | Growing interest, early narrative forming |
+| `QUIET` | Low activity, no strong direction |
+| `FUD` | High social buzz + negative sentiment |
+| `DEAD` | Near-zero social activity |
+
+### Strategy Values (trade_blueprint)
+
+| Strategy | Meaning |
+|----------|---------|
+| `AGGRESSIVE_ENTRY` | All signals aligned, enter now |
+| `SCALED_ENTRY` | Good setup, DCA 3 tranches |
+| `WAIT_FOR_DIP` | Set limit orders for better R:R |
+| `TAKE_PROFIT` | Overbought, consider exits |
+| `REDUCE_POSITION` | Weakening signals, reduce |
+| `STAY_AWAY` | Safety verdict failed |
 
 ### Signal Values (market_momentum)
 
@@ -251,6 +278,7 @@ SELLER_AGENT_WALLET_ADDRESS=0x...
 SELLER_ENTITY_ID=1
 BUYER_AGENT_WALLET_ADDRESS=0x...
 BUYER_ENTITY_ID=2
+CRYPTOPANIC_API_KEY=your_cryptopanic_key    # Optional: enhances narrative_scanner
 ```
 
 ### Running

@@ -15,12 +15,15 @@ type ServiceType =
   | "deep_verdict"
   | "portfolio_pulse"
   | "contract_audit"
-  | "full_analysis";
+  | "full_analysis"
+  | "narrative_scanner"
+  | "trade_blueprint";
 
 const VALID_SERVICES: ServiceType[] = [
   "instant_verdict", "honeypot_shield", "market_momentum",
   "whale_radar", "deep_verdict", "portfolio_pulse",
-  "contract_audit", "full_analysis"
+  "contract_audit", "full_analysis",
+  "narrative_scanner", "trade_blueprint"
 ];
 
 const SUPPORTED_CHAINS: Record<string, string> = {
@@ -88,6 +91,18 @@ function validateRequest(requirement: string | undefined): ValidationResult {
     }
   }
 
+  // narrative_scanner requires at least one token identifier
+  if (parsed.service === "narrative_scanner") {
+    if (!parsed.tokenAddress && !parsed.token && !parsed.tokenName && !parsed.symbol) {
+      return { valid: false, error: "narrative_scanner requires 'tokenAddress', 'tokenName', or 'symbol'." };
+    }
+  }
+
+  // trade_blueprint requires symbol for Binance CEX data
+  if (parsed.service === "trade_blueprint" && !parsed.symbol) {
+    return { valid: false, error: "trade_blueprint requires 'symbol' (e.g. \"BTC\", \"ETH\"). Binance candle data needs a CEX symbol." };
+  }
+
   return { valid: true };
 }
 
@@ -125,6 +140,15 @@ const testCases: Array<{ name: string; input: string; expectValid: boolean }> = 
   { name: "instant_verdict Without Token", input: JSON.stringify({ service: "instant_verdict" }), expectValid: false },
   { name: "honeypot_shield Without Token", input: JSON.stringify({ service: "honeypot_shield" }), expectValid: false },
 
+  // narrative_scanner validation
+  { name: "narrative_scanner Without Any Identifier", input: JSON.stringify({ service: "narrative_scanner" }), expectValid: false },
+  { name: "narrative_scanner With Symbol Only", input: JSON.stringify({ service: "narrative_scanner", symbol: "VIRTUAL" }), expectValid: true },
+  { name: "narrative_scanner With tokenAddress", input: JSON.stringify({ service: "narrative_scanner", tokenAddress: "0x0b3e328455c4059EEb9e3f84b5543F74E24e7E1b" }), expectValid: true },
+
+  // trade_blueprint validation
+  { name: "trade_blueprint Without Symbol", input: JSON.stringify({ service: "trade_blueprint", tokenAddress: "0x0b3e328455c4059EEb9e3f84b5543F74E24e7E1b" }), expectValid: false },
+  { name: "trade_blueprint With Symbol", input: JSON.stringify({ service: "trade_blueprint", symbol: "BTC" }), expectValid: true },
+
   // Valid requests
   { name: "Valid instant_verdict", input: JSON.stringify({ service: "instant_verdict", tokenAddress: "0x0b3e328455c4059EEb9e3f84b5543F74E24e7E1b" }), expectValid: true },
   { name: "Valid full_analysis (default)", input: JSON.stringify({ tokenAddress: "0x0b3e328455c4059EEb9e3f84b5543F74E24e7E1b", symbol: "VIRTUAL" }), expectValid: true },
@@ -132,7 +156,7 @@ const testCases: Array<{ name: string; input: string; expectValid: boolean }> = 
   { name: "Valid With tokenName", input: JSON.stringify({ service: "whale_radar", tokenName: "bitcoin" }), expectValid: true },
 ];
 
-console.log("🧪 CryptoCheckmate v3.0 Request Validation Test\n");
+console.log("🧪 CryptoCheckmate v3.1 Request Validation Test\n");
 console.log("=".repeat(60));
 
 let passed = 0;

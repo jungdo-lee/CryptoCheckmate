@@ -55,5 +55,17 @@ export function validateRequest(req: string | undefined): { valid: boolean; erro
     }
   }
 
+  // narrative_scanner: needs at least one token identifier (address, name, or symbol)
+  if (parsed.service === "narrative_scanner") {
+    if (!parsed.tokenAddress && !parsed.token && !parsed.tokenName && !parsed.symbol) {
+      return { valid: false, error: "narrative_scanner requires 'tokenAddress', 'tokenName', or 'symbol'." };
+    }
+  }
+
+  // trade_blueprint: requires symbol for Binance CEX candle data
+  if (parsed.service === "trade_blueprint" && !parsed.symbol) {
+    return { valid: false, error: "trade_blueprint requires 'symbol' (e.g. \"BTC\", \"ETH\"). Binance candle data needs a CEX symbol." };
+  }
+
   return { valid: true, parsed };
 }
