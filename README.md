@@ -1,30 +1,30 @@
 # CryptoCheckmate
 
-**AI-native crypto intelligence API delivering instant trading signals with risk scores, whale alerts, and multi-exchange analysis.**
+**AI Verdict Engine for crypto tokens — "Don't just scan, decide."**
 
-[![Price](https://img.shields.io/badge/Price-0.05%20USDC-green)](https://acp.virtuals.io)
 [![Network](https://img.shields.io/badge/Network-Base%20L2-blue)](https://base.org)
 [![Protocol](https://img.shields.io/badge/Protocol-ACP-purple)](https://virtuals.io)
 
 ---
 
-## 📋 Overview
+## Overview
 
-CryptoCheckmate is an AI agent service built on the **Agent Commerce Protocol (ACP)**. It provides comprehensive crypto token analysis optimized for autonomous AI agents, trading bots, and DeFi applications.
+CryptoCheckmate is an AI agent service built on the **Agent Commerce Protocol (ACP)**. It delivers actionable verdicts (not just data) for crypto tokens — optimized for autonomous AI agents, trading bots, and DeFi applications.
 
 ### Key Features
 
-- 🎯 **Instant Signals** - STRONG_BUY / BUY / HOLD / SELL / STRONG_SELL
-- 📊 **Risk Scoring** - 1-10 scale with LOW/MEDIUM/HIGH levels
-- 🐋 **Whale Detection** - Large transaction & accumulation alerts
-- 📈 **Trend Analysis** - Price momentum & reversal signals
-- 🏦 **Multi-Exchange** - DEX + Binance combined analysis
-- 🛡️ **Safety Check** - Honeypot/rugpull detection via GoPlus API
-- ⛓️ **On-Chain Data** - Contract verification & holder analysis
+- **Instant Verdicts** — SAFE / CAUTION / DANGER / SCAM with letter grades
+- **Honeypot Shield** — Honeypot detection + token approval safety
+- **Market Momentum** — Binance CEX signals with support/resistance levels
+- **Whale Radar** — Accumulation/distribution detection
+- **Deep Verdict** — Full investment thesis combining all signals
+- **Portfolio Pulse** — Batch analysis for up to 10 tokens
+- **Contract Audit** — Smart contract security audit with Virtuals whitelist
+- **Full Analysis** — Legacy bundle (backward compatible)
 
 ---
 
-## 🏗️ Architecture
+## Architecture
 
 ```
 ┌─────────────────────────────────────────────────────────────────────┐
@@ -45,7 +45,7 @@ CryptoCheckmate is an AI agent service built on the **Agent Commerce Protocol (A
 │   (Any Server)  │                         │ (CryptoCheckmate)│
 │                 │                         │                 │
 │  - Trading Bot  │                         │  seller.ts      │
-│  - AI Agent     │                         │  (pm2 running)  │
+│  - AI Agent     │                         │  (Fly.io)       │
 │  - DeFi App     │                         │                 │
 └─────────────────┘                         └─────────────────┘
 ```
@@ -53,7 +53,7 @@ CryptoCheckmate is an AI agent service built on the **Agent Commerce Protocol (A
 ### How It Works
 
 1. **Buyer** sends `initiateJob()` transaction to ACP Smart Contract
-2. **ACP Contract** escrows 0.05 USDC and creates Job ID
+2. **ACP Contract** escrows USDC and creates Job ID
 3. **ACP Server** broadcasts event via WebSocket
 4. **CryptoCheckmate** (seller) receives event and executes analysis
 5. **Result** is delivered on-chain, USDC released to seller
@@ -62,132 +62,138 @@ CryptoCheckmate is an AI agent service built on the **Agent Commerce Protocol (A
 
 ---
 
-## 💰 Pricing
+## Services & Pricing
 
-| Service | Price | Description |
-|---------|-------|-------------|
-| **full_analysis** | 0.05 USDC | All 7 services bundled (default) |
-| quick_scan | included | Basic token metrics |
-| deep_dive | included | Multi-DEX analysis |
-| binance_intel | included | CEX order book data |
-| whale_watch | included | Large transaction alerts |
-| trend_analysis | included | Price momentum signals |
-| safety_check | included | Honeypot/rugpull detection |
-| onchain_data | included | Contract verification & transfers |
+| Service | Price | Input | Description |
+|---------|-------|-------|-------------|
+| `instant_verdict` | $0.01 | `tokenAddress` | Quick AI verdict with grade (A+ to F) and action |
+| `honeypot_shield` | $0.01 | `tokenAddress` | Honeypot detection + token approval risk check |
+| `market_momentum` | $0.05 | `symbol` (required) | Binance CEX signals, order book, support/resistance |
+| `whale_radar` | $0.05 | `tokenAddress` | Whale accumulation/distribution tracking |
+| `deep_verdict` | $0.30 | `tokenAddress` | Full investment thesis combining all signals |
+| `portfolio_pulse` | $0.10 | `tokens[]` (up to 10) | Batch portfolio health check |
+| `contract_audit` | $0.08 | `tokenAddress` | Smart contract security audit |
+| `full_analysis` | $0.03 | `tokenAddress` | Legacy bundle (backward compatible, default) |
+
+### Supported Chains
+
+`ethereum`, `bsc`, `base` (default), `arbitrum`, `polygon`
 
 ---
 
-## 📡 API Reference
+## API Reference
 
 ### Request Format
 
 ```json
 {
-  "service": "full_analysis",
-  "tokenAddress": "0x...",
-  "symbol": "XRP"
+  "service": "instant_verdict",
+  "tokenAddress": "0x0b3e328455c4059EEb9e3f84b5543F74E24e7E1b",
+  "symbol": "VIRTUAL",
+  "chain": "base"
 }
 ```
 
-### Response Format
+**Token identification** (at least one required for token-based services):
+- `tokenAddress` — Contract address (0x-prefixed, 40 hex chars)
+- `token` — Alias for tokenAddress
+- `tokenName` — Resolved via DexScreener search
 
+**Service-specific fields**:
+- `market_momentum` — requires `symbol` (e.g. "BTC", "ETH")
+- `portfolio_pulse` — requires `tokens` array of addresses
+- `honeypot_shield` — optional `spenderAddress` for approval check
+- `timeframe` — optional for `market_momentum` (default: "24h")
+
+### Response Examples
+
+#### instant_verdict
 ```json
 {
-  "service": "full_analysis",
-  "version": "1.0",
-  "status": "OK",
-  "price": 0.05,
-  "timestamp": "2026-02-17T21:05:44.192Z",
-
-  "summary": {
-    "signal": "STRONG_BUY",
-    "confidence": "HIGH",
-    "reasons": ["Uptrend detected", "Whale buying", "Contract verified safe"],
-    "action_required": true
-  },
-
-  "key_metrics": {
-    "token": {
-      "name": "XRP",
-      "symbol": "XRP",
-      "address": "0x..."
-    },
-    "price": {
-      "dex_usd": "1.48",
-      "cex_usd": "1.49",
-      "change_24h_percent": 0.29
-    },
-    "liquidity": {
-      "total_usd": 414138.27,
-      "is_sufficient": true
-    },
-    "risk": {
-      "score": 5,
-      "level": "MEDIUM"
-    }
-  },
-
-  "safety": {
-    "verdict": "SAFE",
-    "risk_score": 0,
-    "honeypot": {
-      "is_honeypot": false,
-      "cannot_sell": false
-    },
-    "taxes": {
-      "buy_tax_percent": 0,
-      "sell_tax_percent": 0
-    },
-    "recommendation": "RELATIVELY SAFE - Standard precautions apply"
-  },
-
-  "onchain": {
+  "service": "instant_verdict",
+  "price": 0.01,
+  "timestamp": "2026-02-19T10:00:00.000Z",
+  "token": { "address": "0x...", "name": "Virtual", "symbol": "VIRTUAL", "chain": "base" },
+  "verdict": "SAFE",
+  "confidence": 75,
+  "grade": "B+",
+  "risk_score": 10,
+  "flags": {
+    "honeypot": false,
     "contract_verified": true,
-    "transfers_24h": 156,
-    "unique_addresses": 89,
-    "whale_activity": "MEDIUM"
+    "ownership_renounced": true,
+    "top10_holder_pct": 32.5
   },
+  "one_liner": "Contract verified, ownership renounced, LP locked (85%), healthy distribution. Looks safe.",
+  "action": "FULL_SEND"
+}
+```
 
-  "trading_insights": {
-    "trend": {
-      "direction": "UPTREND",
-      "strength": "MEDIUM"
-    },
-    "order_flow": {
-      "buy_sell_ratio": "1.44",
-      "dominant_action": "BUYING"
-    },
-    "exchange_sentiment": {
-      "binance_listed": true,
-      "order_book_sentiment": "NEUTRAL"
-    }
+#### market_momentum
+```json
+{
+  "service": "market_momentum",
+  "price": 0.05,
+  "timestamp": "2026-02-19T10:00:00.000Z",
+  "symbol": "BTCUSDT",
+  "current_price": 97500.00,
+  "change_24h_pct": 2.3,
+  "volume_24h_usd": 1500000000,
+  "momentum": {
+    "order_book_imbalance": 1.25,
+    "buy_sell_flow_ratio": 1.32,
+    "volume_trend": "INCREASING"
   },
-
-  "usage_hints": {
-    "for_trading_bot": "Use summary.signal for trade decisions",
-    "for_portfolio_manager": "Check key_metrics.risk for allocation",
-    "for_alert_system": "Monitor trading_insights.order_flow",
-    "for_safety_check": "Check safety.verdict before any trade",
-    "for_rugpull_detection": "Monitor safety.honeypot and safety.ownership"
+  "signal": "LEAN_LONG",
+  "confidence": 70,
+  "reasoning": "Bullish pressure: Order book buy side heavy (1.25x), +2.3% 24h change.",
+  "levels": {
+    "support": 95000,
+    "resistance": 99000,
+    "entry_zone": "96525.00-97987.50",
+    "stop_loss": 92625.00,
+    "target_1": 102375.00,
+    "target_2": 107250.00
   }
 }
 ```
 
-### Signal Values
+### Verdict Values
 
-| Signal | Meaning | Action |
-|--------|---------|--------|
-| `STRONG_BUY` | High confidence bullish | Consider buying |
-| `BUY` | Moderate bullish signals | Watch for entry |
-| `HOLD` | Mixed or neutral signals | Wait |
-| `SELL` | Moderate bearish signals | Consider reducing |
-| `STRONG_SELL` | High confidence bearish | Consider exiting |
+| Verdict | Grade | Action | Meaning |
+|---------|-------|--------|---------|
+| `SAFE` | B+ | `FULL_SEND` | Low risk, proceed |
+| `CAUTION` | C | `LIMIT_EXPOSURE` | Some concerns, limit size |
+| `DANGER` | D | `AVOID` | High risk, stay away |
+| `SCAM` | F | `RUN` | Critical risk, do not invest |
+
+### Signal Values (market_momentum)
+
+| Signal | Meaning |
+|--------|---------|
+| `STRONG_LONG` | High confidence bullish |
+| `LEAN_LONG` | Moderate bullish |
+| `NEUTRAL` | Mixed signals |
+| `LEAN_SHORT` | Moderate bearish |
+| `STRONG_SHORT` | High confidence bearish |
+
+### Error Response
+
+```json
+{
+  "service": "instant_verdict",
+  "status": "ERROR",
+  "error_code": "TOKEN_NOT_FOUND",
+  "message": "Token not found on any DEX",
+  "timestamp": "2026-02-19T10:00:00.000Z"
+}
+```
+
+Error codes: `TOKEN_NOT_FOUND`, `API_TIMEOUT`, `API_ERROR`, `INVALID_INPUT`, `EXECUTION_ERROR`, `NOT_LISTED`
 
 ---
 
-## 🚀 Quick Start (For Buyers)
-
-### Using ACP Client
+## Quick Start (For Buyers)
 
 ```typescript
 import AcpClient from "@virtuals-protocol/acp-node";
@@ -201,48 +207,40 @@ const acpClient = new AcpClient({
   onEvaluate: async (job) => {
     const result = JSON.parse(job.deliverable);
 
-    // Use the signal for trading decisions
-    if (result.summary.signal === "STRONG_BUY") {
-      executeBuy(result.key_metrics.token.symbol);
+    if (result.verdict === "SAFE") {
+      executeBuy(result.token.symbol);
     }
   }
 });
 
-// Request analysis
+// Request instant verdict ($0.01)
 const jobId = await acpClient.initiateJob(
-  "0x5Ca9EAA168D4D3c352773942A9afcC73f3d28855", // CryptoCheckmate address
+  "0x5Ca9EAA168D4D3c352773942A9afcC73f3d28855",
   JSON.stringify({
-    service: "full_analysis",
-    tokenAddress: "0xTokenAddress...",
-    symbol: "TOKEN"
+    service: "instant_verdict",
+    tokenAddress: "0x0b3e328455c4059EEb9e3f84b5543F74E24e7E1b",
+    symbol: "VIRTUAL"
   }),
-  new FareAmount(0.05, usdcFare)
+  new FareAmount(0.01, usdcFare)
 );
 ```
 
 ---
 
-## 🛠️ Development Setup
+## Development Setup
 
 ### Prerequisites
 
-- Node.js 18+
-- npm or yarn
+- Node.js 20+
+- npm
 - Base L2 wallet with USDC
 
 ### Installation
 
 ```bash
-# Clone repository
 git clone https://github.com/your-repo/cryptocheckmate.git
 cd cryptocheckmate
-
-# Install dependencies
 npm install
-
-# Configure environment
-cp .env.example .env
-# Edit .env with your wallet credentials
 ```
 
 ### Environment Variables
@@ -255,138 +253,39 @@ BUYER_AGENT_WALLET_ADDRESS=0x...
 BUYER_ENTITY_ID=2
 ```
 
-### Running the Seller Agent
+### Running
 
 ```bash
 # Development
-npx tsx seller.ts
+npm start
 
-# Production (with pm2)
-npm install -g pm2
-pm2 start "npx tsx seller.ts" --name seller
-pm2 save
-pm2 startup  # Auto-start on reboot
+# Type check
+npm run typecheck
+
+# Tests
+npm test
 ```
 
-### Testing
+### Deployment (Fly.io)
 
 ```bash
-# Test all services directly (no ACP)
-npx tsx test-direct.ts
-
-# Test full analysis
-npx tsx test-full-analysis.ts
-
-# Run buyer test (requires USDC)
-npx tsx buyer.ts
+flyctl deploy
 ```
 
 ---
 
-## 📊 Services Detail
+## Security
 
-### 1. Quick Scan
-Basic token analysis with risk scoring.
-
-**Output:**
-- Token name, symbol, chain
-- Current price (USD)
-- Liquidity & 24h volume
-- Risk score (1-10)
-
-### 2. Deep Dive
-Comprehensive multi-DEX analysis.
-
-**Output:**
-- All trading pairs (up to 10)
-- Total liquidity across DEXes
-- Buy/sell pressure analysis
-- DEX distribution breakdown
-- Risk factors list
-
-### 3. Binance Intel
-Centralized exchange data from Binance.
-
-**Output:**
-- Real-time price & 24h change
-- Trading volume & trade count
-- Order book depth
-- Bid/ask ratio & sentiment
-- Whale trade detection
-
-### 4. Whale Watch
-Large transaction monitoring.
-
-**Output:**
-- Hourly & daily transaction counts
-- Buy/sell dominant action
-- Volume surge detection
-- Alert notifications
-
-### 5. Trend Analysis
-Price momentum and direction signals.
-
-**Output:**
-- Multi-timeframe price changes
-- Trend direction & strength
-- Momentum indicators
-- Buy/sell/hold signal
-
-### 6. Safety Check (Phase 1)
-Honeypot and rugpull detection using GoPlus Security API.
-
-**Output:**
-- Verdict: SAFE / CAUTION / DANGEROUS / SCAM
-- Honeypot detection (cannot sell tokens)
-- Buy/sell tax percentages
-- Owner privileges (can modify balances, hidden owner)
-- Contract verification status
-- Holder concentration analysis
-
-### 7. On-Chain Data (Phase 1)
-Contract and transfer analysis using Basescan/Etherscan APIs.
-
-**Output:**
-- Contract verification status
-- Recent transfer activity (24h, 1h)
-- Unique address count
-- Large transfer (whale) movements
-- Active trading indicator
-
----
-
-## 🔒 Security
-
-- Private keys are stored locally in `.env`
+- Private keys stored locally in `.env`
 - WebSocket connection uses secure wss://
 - No inbound connections required
 - Funds held in escrow until service delivered
+- Request validation with injection protection
 
 ---
 
-## 📜 License
-
-MIT License - see [LICENSE](LICENSE) for details.
-
----
-
-## 🤝 Contact
+## Contact
 
 - **Seller Wallet**: `0x5Ca9EAA168D4D3c352773942A9afcC73f3d28855`
 - **Network**: Base L2
 - **Protocol**: ACP (Agent Commerce Protocol)
-
----
-
-## 🗺️ Roadmap
-
-### Completed
-- [x] On-chain data analysis (Basescan API)
-- [x] Honeypot/rugpull safety check (GoPlus API)
-
-### Planned
-- [ ] Additional CEX support (Coinbase, Kraken)
-- [ ] Historical analysis & backtesting
-- [ ] Portfolio tracking service
-- [ ] Custom alert subscriptions
-- [ ] Multi-token batch analysis
